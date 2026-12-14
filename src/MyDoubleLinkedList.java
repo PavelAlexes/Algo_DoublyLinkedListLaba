@@ -20,8 +20,9 @@ public class MyDoubleLinkedList<T> implements Iterable<T> {
     private Node<T> head;
     private Node<T> tail;
     private int size;
+    private final Random random = new Random();
 
-    //==================================??=================================
+    //================================== КОНСТРУКТОР =================================
     public MyDoubleLinkedList() {
         this.head = null;
         this.tail = null;
@@ -31,29 +32,138 @@ public class MyDoubleLinkedList<T> implements Iterable<T> {
 
     //=================== ЗАДАНИЕ 1 – (SHUFFLE, АЛГОРИТМ ФИШЕРА-ЙЕТСА) ===================
 
-    public MyDoubleLinkedList<T> getShuffle(MyDoubleLinkedList<T> value){
+    public void shuffle(){
+        T[] array = toArray();
+        for(int i = size - 1; i > 0; i--) {
 
-        T temp;
-        int randomIndex;
-        Random random = new Random();
+            int randomIndex = random.nextInt(0, i+1);
+            if(i == randomIndex) continue;
+            T temp = array[i];
+            T tempRandom = array[randomIndex];
+            array[i] = tempRandom;
+            array[randomIndex] = temp;
+        }
+        Node<T> current = head;
+        for (int i = 0; i < size; i++) {
+            current.value = array[i];
+            current = current.next;
+        }
+    }
 
-        for(int i = value.size() - 1; i > 0; i--) {
 
-            randomIndex = random.nextInt(0, i);
-            temp = value.get(i);
-            value.remove(i);
-            value.add(i, value.get(randomIndex));
-            value.add(randomIndex, temp);
+    //=================== ЗАДАНИЕ 2 – (HASHSET, УДАЛЕНИЕ ДУБЛИКАТОВ) ===================
 
+    public void removeDuplicates(){
+
+        if(isEmpty()) return;
+
+        HashSet<T> hashSet = new HashSet<>();
+        Node<T> current = head;
+
+        while (current != null) {
+            Node<T> next = current.next; // 1. Запоминаем следующий
+
+            if (!hashSet.add(current.value)) {
+                if (current == head && current == tail) {
+                    head = null; tail = null;
+                } else if (current == head) {
+                    head = current.next; head.prev = null;
+                } else if (current == tail) {
+                    tail = current.prev; tail.next = null;
+                } else {
+                    current.prev.next = current.next;
+                    current.next.prev = current.prev;
+                }
+                size--;
+            }
+            current = next;
+        }
+    }
+
+
+    //=================== ЗАДАНИЕ 3 – ЦИКЛИЧНЫЙ ПЛЕЙЛИСТ ===================
+    public Track getNextTrack(Track current) {
+        if (isEmpty() || current == null) return null;
+        removeDuplicates();
+        Node<T> currentTrack = head;
+
+        while (currentTrack != null) {
+            if (currentTrack.value.equals(current)) {
+                // Нашли трек
+                if (currentTrack == tail && conditionOfCircular) {
+                    return (Track) head.value; // Включено кольцо -> возвращаем первый
+                } else if (currentTrack == tail && !conditionOfCircular) {
+                    return null; // Конец плейлиста
+                } else {
+                    return (Track) currentTrack.next.value; // Следующий в середине
+                }
+            }
+
+            currentTrack = currentTrack.next;
+
+            // Защита: если мы по кругу вернулись на голову, а трека так и не было
+            if (conditionOfCircular && currentTrack == head) {
+                break;
+            }
         }
 
+        return null; // Трек не найден
+    }
+//    public void getNextTrack(Track current){
+//
+//        Node<T> currentTrack = head;
+//
+//        while (currentTrack != null){
+//            if(currentTrack.value.equals(current)){
+//                if(currentTrack == tail && conditionOfCircular){
+//                    System.out.println(head.value);
+//                    break;
+//                }else if(currentTrack == tail && !conditionOfCircular) {
+//                    System.out.println("Это последний трек");
+//                }else {
+//                    System.out.println(currentTrack.next.value);
+//                    System.out.println("!");
+//                    break;
+//                };
+//            }
+//            currentTrack = currentTrack.next;
+//        }
 
-        return value;
-    };
+
+
+//        while (!currentTrack.value.equals(current)){
+//            currentTrack = currentTrack.next;
+//
+//
+//        }
+//
+//        if (currentTrack == tail && conditionOfCircular){
+//            currentTrack.next = head;
+//        } else if(currentTrack == tail && !conditionOfCircular){
+//            currentTrack.next = null;
+//        }
+//        System.out.println(currentTrack.value);
 
 
 
+    private boolean conditionOfCircular = false;
+    public void makeCircular(){
 
+        if(isEmpty() || conditionOfCircular) return;
+        conditionOfCircular = true;
+
+        tail.next = head;
+        head.prev = tail;
+    }
+
+    public void breakCircular(){
+
+        if(isEmpty() || !conditionOfCircular) return;
+        conditionOfCircular = false;
+
+        tail.next = null;
+        head.prev = null;
+    }
 
 
 
